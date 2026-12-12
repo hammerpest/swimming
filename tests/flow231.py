@@ -31,7 +31,7 @@ async def main():
         await p.wait_for_timeout(300)
 
     # one carnival: one clear card, and the Add link
-    O = await page("org"); await pin(O, "9999")
+    O = await page("org"); await pin(O, "999999")
     cards = await O.locator(".stack.carns .tile").all_inner_texts()
     check(len(cards) == 1 and "2027 SECONDARY" in cards[0].upper() and "Running now" in cards[0], "one carnival: one card, 2027 Secondary, Running now")
     bd = await ev(O, "getComputedStyle(document.querySelector('.stack.carns .tile')).borderTopWidth")
@@ -44,14 +44,14 @@ async def main():
     check("2027" in await O.locator(".ttl b").inner_text() and "Change year" in await O.locator("header").inner_text(), "one carnival: the header keeps Change year")
 
     # the Marshal sends race 1 in the Secondary carnival
-    M = await page("marshal", 1180, 820); await pin(M, "1111")
+    M = await page("marshal", 1180, 820); await pin(M, "111111")
     await M.click('[data-act=mpick][data-v=back50]'); await M.click('[data-act=mpick][data-v=F]'); await M.click('[data-act=mpick][data-f=g][data-v="14"]'); await M.click('[data-act=mgo]')
     for _ in range(3): await M.click('.picklist button[data-act=mset]:not([disabled]) >> nth=0')
     await M.click('[data-act=mnew]'); await M.click('[data-act=mconfirm]'); await M.wait_for_timeout(300)
     check(await ev(M, "A.heats.length") == 1 and await ev(M, "A.carn") == "", "Secondary: race 1 sent")
 
     # add the Primary carnival
-    O2 = await page("org2"); await pin(O2, "9999")
+    O2 = await page("org2"); await pin(O2, "999999")
     await O2.click("[data-act=addcarn]"); await O2.wait_for_timeout(100)
     check("Add a 2027 Primary carnival?" in await O2.locator(".modal").inner_text(), "Add asks first, naming 2027 Primary")
     await O2.click("[data-act=addcarn1]"); await O2.wait_for_timeout(400)
@@ -77,7 +77,7 @@ async def main():
 
     # sign in again as the organiser: the morning question
     await ev(O2, "todayIso=()=>'2027-02-11'")
-    await ev(O2, "signOut()"); await O2.wait_for_timeout(200); await pin(O2, "9999"); await O2.wait_for_timeout(300)
+    await ev(O2, "signOut()"); await O2.wait_for_timeout(200); await pin(O2, "999999"); await O2.wait_for_timeout(300)
     mod = await O2.locator(".modal").inner_text() if await O2.locator(".modal").count() else ""
     check("Today is the 2027 Primary carnival" in mod, "morning question on Primary's date " + repr(mod[:80]))
     await shot(O2, "4-morning")
@@ -93,7 +93,7 @@ async def main():
     await reloaded(M, "b_")
     check(await ev(M, "A.heats.length") == 0 and await ev(M, "A.job") == "marshal", "Marshal moved to Primary by itself, no races there")
     # a fresh job PIN opens the running carnival
-    J = await page("judge", 390, 844); await pin(J, "2222")
+    J = await page("judge", 390, 844); await pin(J, "222222")
     await J.wait_for_function("A.carn==='b_'", timeout=10000)
     check(await ev(J, "A.carn") == "b_", "Place Judge PIN opens 2027 Primary")
 
@@ -117,13 +117,13 @@ async def main():
     await O2.click('[data-act=olevel][data-v=secondary]'); await O2.wait_for_timeout(200)
     check(await ev(O2, "carnLevel(A.cfg)") == "primary", "Primary cannot be switched to Secondary while a Secondary carnival exists")
     await O2.click('[data-act=osec][data-v=details]')
-    await O2.fill("#pin-announcer", "5656"); await O2.click('[data-act=opin][data-v=announcer]'); await O2.wait_for_timeout(300)
-    A2 = await page("announcer2", 390, 844); await pin(A2, "5656")
+    await O2.fill("#pin-announcer", "565656"); await O2.click('[data-act=opin][data-v=announcer]'); await O2.wait_for_timeout(300)
+    A2 = await page("announcer2", 390, 844); await pin(A2, "565656")
     check(await ev(A2, "A.role") == "announcer", "a PIN changed in Primary works for every carnival (198)")
 
     # Start a new carnival in Primary keeps it as its own kept year; Secondary is not touched
     yr = await ev(O2, "carnYear('b_')")
-    await O2.click('[data-act=osec][data-v=lock]'); await O2.click('[data-act=onew]'); await O2.fill('#ncPin', '9999')
+    await O2.click('[data-act=osec][data-v=lock]'); await O2.click('[data-act=onew]'); await O2.fill('#ncPin', '999999')
     await O2.click('[data-act=onew1]'); await O2.wait_for_timeout(150); await O2.click('[data-act=onew2][data-v=yes]'); await O2.wait_for_timeout(1500)
     ys = await ev(O2, "A.years.map(y=>[y._id,y.key,y.level])")
     check(["b_" + yr, "b_", "primary"] in ys, "Primary kept as b_" + yr + " " + str(ys))

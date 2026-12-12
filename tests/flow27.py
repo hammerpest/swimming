@@ -28,11 +28,11 @@ async def main():
     async def type_time(p, race, lane, digits):
         await p.fill(f"#t-{race}-{lane}", digits); await p.press(f"#t-{race}-{lane}", "Enter"); await p.wait_for_timeout(120)
 
-    O = await page("org"); await pin(O, "9999"); await O.click('[data-act=year][data-v=current]'); await O.click('.tile[data-job=organiser]')
+    O = await page("org"); await pin(O, "999999"); await O.click('[data-act=year][data-v=current]'); await O.click('.tile[data-job=organiser]')
     await O.click('[data-act=osec][data-v=students]'); await O.click('[data-act=otest]'); await O.click('[data-act=oimport]'); await O.wait_for_timeout(200)
 
     # Marshal: race 1 (4 lanes), race 2 (3 lanes) back50 Girls 14; race 3 free50 Girls 14 (2 lanes)
-    M = await page("marshal", 1180, 820); await pin(M, "1111")
+    M = await page("marshal", 1180, 820); await pin(M, "111111")
     async def group(k, x, g):
         await M.click(f'[data-act=mpick][data-v={k}]'); await M.click(f'[data-act=mpick][data-v={x}]'); await M.click(f'[data-act=mpick][data-f=g][data-v="{g}"]'); await M.click('[data-act=mgo]')
     async def fill(n):
@@ -51,11 +51,11 @@ async def main():
     check(await ev(M, "sessionStorage.getItem('swim_marshal')") is None, "B2: leaving clears the kept lanes")
 
     # A12: In the water now = first race with no places or times
-    An = await page("announcer", 390, 844); await pin(An, "5555"); await An.wait_for_timeout(200)
+    An = await page("announcer", 390, 844); await pin(An, "555555"); await An.wait_for_timeout(200)
     check(await ev(An, "waterRace().race") == 1, "A12: in the water now is Race 1 (nothing placed yet)")
 
     # A13: Place Judge undo puts back a removed place; Start again asks first
-    J = await page("judge", 390, 844); await pin(J, "2222")
+    J = await page("judge", 390, 844); await pin(J, "222222")
     for l in [1, 2, 3, 4]: await J.click(f'[data-act=jtap][data-l="{l}"]'); await J.wait_for_timeout(50)
     await J.click('[data-act=jtap][data-l="2"]'); await J.wait_for_timeout(80)
     check(await ev(J, "JSON.stringify(A.finish.r0001.order)") == "[[1],[3],[4]]", "A13: tapping a placed lane removes it")
@@ -70,7 +70,7 @@ async def main():
     check(await ev(An, "waterRace().race") == 2, "A12: once Race 1 has places, Race 2 is in the water")
 
     # 143: Recorder types race 1, no Times checked: race done
-    R = await page("recorder"); await pin(R, "3333"); await R.wait_for_timeout(150)
+    R = await page("recorder"); await pin(R, "333333"); await R.wait_for_timeout(150)
     check(await ev(R, "A.r.race") == 1, "B1: a fresh Recorder opens on the first race that needs work")
     for l, t in [(1, "3500"), (2, "3600"), (3, "3700"), (4, "3800")]: await type_time(R, 1, l, t)
     check(await ev(R, "A.R.races.get(1).done") and not await ev(R, "A.R.races.get(1).checked"), "143: times and places in: done without Times checked")
@@ -99,7 +99,7 @@ async def main():
     await J.click('[data-act=jundo]'); await J.wait_for_timeout(100)
 
     # A3 (136): a late slip keeps the typed times; Slip differs; the Recorder picks
-    S = await page("slips", 390, 844); await pin(S, "4444"); await S.wait_for_timeout(150)
+    S = await page("slips", 390, 844); await pin(S, "444444"); await S.wait_for_timeout(150)
     check(await ev(S, "A.s.race") == 1, "B1: Time Slips opens on the first race (no slips yet)")
     await S.set_input_files("#camin", SLIP); await S.wait_for_timeout(600)
     t1 = json.loads(await ev(R, "JSON.stringify(A.times.r0001.lanes)"))
@@ -173,15 +173,15 @@ async def main():
     check(bk["kind"] == "full backup" and len(bk["heats"]) == 3 and len(bk["photos"]) >= 1, "A6: full backup file with races and slip photos")
     await shot(O, "a6-export")
     await O.click('[data-act=osec][data-v=lock]'); await O.click('[data-act=oclear]'); await shot(O, "a7-clear-box")
-    await O.fill("#opPin", "1111"); await O.click('[data-act=oorgpinok]'); await O.wait_for_timeout(100)
+    await O.fill("#opPin", "111111"); await O.click('[data-act=oorgpinok]'); await O.wait_for_timeout(100)
     check(await ev(O, "A.heats.length") == 3, "A7: a wrong PIN clears nothing")
-    await O.fill("#opPin", "9999"); await O.click('[data-act=oorgpinok]'); await O.wait_for_timeout(500)
+    await O.fill("#opPin", "999999"); await O.click('[data-act=oorgpinok]'); await O.wait_for_timeout(500)
     check(await ev(O, "A.heats.length") == 0 and await ev(O, "A.counter") == 1 and await ev(O, "students().length") == 620, "A7: practice cleared, race number 1, students kept")
     check(await ev(O, "A.years.length") == 0 and await ev(M, "A.heats.length") == 0, "A7: no year kept, every job sees it cleared")
     await shot(O, "a7-cleared")
     await O.click('[data-act=osec][data-v=export]')
     await O.set_input_files("#oRestore", bpath); await O.wait_for_timeout(200); await shot(O, "a6-restore-box")
-    await O.fill("#opPin", "9999"); await O.click('[data-act=oorgpinok]'); await O.wait_for_timeout(800)
+    await O.fill("#opPin", "999999"); await O.click('[data-act=oorgpinok]'); await O.wait_for_timeout(800)
     check(await ev(O, "A.heats.length") == 3 and await ev(O, "A.counter") == bk["counter"], "A6: restore puts the races and race number back")
     check(await ev(R, "A.R.races.get(2).nTimes") == 3, "A6: restored times reach the Recorder")
     ph = await ev(O, "A.store.get('photos/r0001').then(p=>!!(p&&p.img))")

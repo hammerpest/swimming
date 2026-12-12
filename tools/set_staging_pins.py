@@ -10,8 +10,8 @@ out = {}
 for j in JOBS:
     while True:
         p = getpass.getpass(NAMES[j] + " PIN (hidden): ").strip()
-        if p.isdigit() and len(p) == 4: out[j] = p; break
-        print("  A PIN is 4 digits. Try again.")
+        if p.isdigit() and len(p) == 6: out[j] = p; break
+        print("  A PIN is 6 digits. Try again.")
 if len(set(out.values())) < len(out): sys.exit("Two jobs have the same PIN. Nothing saved.")
 fd = os.open(FILE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
 with os.fdopen(fd, "w") as f: json.dump(out, f)

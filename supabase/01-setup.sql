@@ -30,17 +30,27 @@ alter table private.sessions enable row level security;
 alter table private.pin_tries enable row level security;
 revoke all on all tables in schema private from public, anon, authenticated;
 
--- Test PINs (decision 88): Marshal 1111, Place Judge 2222, Recorder 3333, Time Slips 4444,
--- Announcer 5555, Carnival Organiser 9999. Stored as the same hash the page makes.
--- Running this file again keeps any PIN already changed.
+-- Test PINs (decision 88; 6 digits since Swim Opt 2.32, decision 203): Marshal 111111, Place Judge 222222,
+-- Recorder 333333, Time Slips 444444, Announcer 555555, Carnival Organiser 999999.
+-- Stored as the same hash the page makes. Running this file again keeps any PIN already changed.
 insert into private.pins (role, hash, test_hash) values
-  ('marshal',   'ad5c28bc', 'ad5c28bc'),
-  ('judge',     'e71d4378', 'e71d4378'),
-  ('recorder',  '37799a1c', '37799a1c'),
-  ('slips',     'ac6c05b0', 'ac6c05b0'),
-  ('announcer', 'de198c1c', 'de198c1c'),
-  ('org',       '276fbdc',  '276fbdc')
+  ('marshal',   '143986b2', '143986b2'),
+  ('judge',     'da58ea4',  'da58ea4'),
+  ('recorder',  'b3b8594a', 'b3b8594a'),
+  ('slips',     '1f77068',  '1f77068'),
+  ('announcer', 'a698571a', 'a698571a'),
+  ('org',       '73a21932', '73a21932')
 on conflict (role) do nothing;
+
+-- Swim Opt 2.32 (decision 203): PINs are now 6 digits. A server still on the old 4-digit test PINs
+-- (1111 and so on) moves to the new test PINs, and any PIN changed earlier goes back to its test PIN,
+-- because a 4-digit PIN can no longer be typed. Set new PINs in Setup afterwards.
+-- This happens once: after it, no row holds an old test hash, so running the file again changes nothing.
+update private.pins p set hash = m.new, test_hash = m.new
+  from (values ('marshal', 'ad5c28bc', '143986b2'), ('judge', 'e71d4378', 'da58ea4'),
+               ('recorder', '37799a1c', 'b3b8594a'), ('slips', 'ac6c05b0', '1f77068'),
+               ('announcer', 'de198c1c', 'a698571a'), ('org', '276fbdc', '73a21932')) as m(role, old, new)
+  where p.role = m.role and p.test_hash = m.old;
 
 -- ---------- document tables ----------
 do $$
@@ -366,6 +376,11 @@ end $$;
 drop trigger if exists config_pins on public.config;
 create trigger config_pins before insert or update on public.config
   for each row execute function private.config_pins();
+-- Swim Opt 2.32: after the reset above, Setup must not still show "Changed" for a PIN that is back to
+-- its test PIN. Saving config/main again makes the trigger rebuild the marks. Only runs when a mark is wrong.
+update public.config set doc = doc - 'pins'
+  where id = 'main' and coalesce(doc->'pins', '{}'::jsonb) <> '{}'::jsonb
+    and not exists (select 1 from private.pins where hash <> test_hash);
 
 -- ---------- race numbers (decisions 40 and 42) ----------
 -- One sequence all day. The row lock makes two marshals pressing at once wait in turn,

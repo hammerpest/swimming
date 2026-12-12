@@ -35,12 +35,12 @@ async def main():
         await p.goto(URL); await p.wait_for_function("!!A.store", timeout=20000)
         return p
     O = await mk('org')
-    await pin(O, '9999'); await O.click('[data-act=year][data-v=current]')
+    await pin(O, '999999'); await O.click('[data-act=year][data-v=current]')
     await O.click('[data-job=organiser]')
     await O.click('[data-act=osec][data-v=students]'); await O.click('[data-act=otest]')
     await O.click('[data-act=oimport]'); await O.wait_for_timeout(200)
     M = await mk('mar', 1180, 820)
-    await pin(M, '1111')
+    await pin(M, '111111')
     await M.click('[data-act=mpick][data-v=free100]'); await M.click('[data-act=mpick][data-v=F]'); await M.click('[data-act=mpick][data-f=g][data-v="13"]')
     await M.click('[data-act=mgo]')
     for _ in range(6): await M.click('.picklist button[data-act=mset]:not([disabled]) >> nth=0')
@@ -49,7 +49,7 @@ async def main():
     await M.click('[data-act=mnew]'); await M.click('[data-act=mconfirm]'); await M.wait_for_timeout(200)
 
     S = await mk('slips', 390, 844)
-    await pin(S, '4444'); await S.wait_for_timeout(200)
+    await pin(S, '444444'); await S.wait_for_timeout(200)
     await S.screenshot(path='1-slips.png')
     check(await S.locator('[data-act=mtgo]').count() == 1 and await S.locator('label.cam').count() == 0, "a 100 m race opens the multitimer by itself (125)")
     check(await S.locator('header.top.slim').count() == 1 and await S.locator('header.top .ttl').count() == 0, "multitimer has the slim banner (S1.41)")
@@ -152,7 +152,7 @@ async def main():
     check(await S.locator('label.cam').count() == 1, "Back to slip photo switches back to the camera")
 
     R = await mk('rec')
-    await pin(R, '3333'); await R.wait_for_timeout(300)
+    await pin(R, '333333'); await R.wait_for_timeout(300)
     await R.screenshot(path='9-recorder.png', full_page=True)
     check(await R.locator('.under', has_text='From multitimer').count() == 6, "Recorder shows From multitimer")
     check(await R.locator('[data-act=rslip][disabled]').count() == 1, "View slip photo is grey")

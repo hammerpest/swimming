@@ -22,7 +22,7 @@ async def main():
     ev = lambda p, js: p.evaluate(js)
     txt = lambda p: p.evaluate("""(sel)=>{const s=document.createElement('style');s.textContent='*{text-transform:none!important}';document.head.appendChild(s);const t=document.querySelector(sel).innerText;s.remove();return t}""", "body")  # Swim Opt 2.25: words as written, not uppercase
 
-    O = await page("org"); await pin(O, "9999"); await O.click('[data-act=year][data-v=current]'); await O.click('.tile[data-job=organiser]')
+    O = await page("org"); await pin(O, "999999"); await O.click('[data-act=year][data-v=current]'); await O.click('.tile[data-job=organiser]')
     await O.click('[data-act=osec][data-v=program]'); await O.wait_for_timeout(150)
     t = await txt(O)
     check("Carnival" in t and "Age groups" in t and "Ages 13 to 18" in t, "Program shows Carnival and Age groups")
@@ -58,7 +58,7 @@ async def main():
     check(await ev(O, "students().every(s=>+s.g>=8&&+s.g<=12)"), "test students given ages 8 to 12")
 
     # Marshal: primary ages, no 200 m, medley relay Junior and Senior
-    M = await page("marshal", 1180, 820); await pin(M, "1111")
+    M = await page("marshal", 1180, 820); await pin(M, "111111")
     check(await ev(M, "[...document.querySelectorAll('[data-act=mpick][data-f=k]')].map(b=>b.dataset.v).includes('free200')") is False, "Marshal: no 200 m freestyle")
     await M.click('[data-act=mpick][data-v=relaymed]'); await M.wait_for_timeout(80)
     check(await ev(M, "[...document.querySelectorAll('[data-act=mpick][data-f=g]')].map(b=>b.textContent.trim()).join()") == "Junior,Senior", "Marshal: medley relay Junior and Senior")
@@ -84,7 +84,7 @@ async def main():
     check("count the 5 age races." in t, "Points: primary champions count the 5 age races")
 
     # phone: no sideways scroll on the Program section
-    P = await page("org-phone", 390, 844); await pin(P, "9999"); await P.click('[data-act=year][data-v=current]'); await P.click('.tile[data-job=organiser]')
+    P = await page("org-phone", 390, 844); await pin(P, "999999"); await P.click('[data-act=year][data-v=current]'); await P.click('.tile[data-job=organiser]')
     await P.click('[data-act=osec][data-v=program]'); await P.wait_for_timeout(150)
     check(await ev(P, "document.documentElement.scrollWidth<=innerWidth"), "phone: no sideways scroll")
     tt = await P.evaluate("[...document.querySelectorAll('[data-act=olevel],[data-act=oage]')].map(b=>{const r=b.getBoundingClientRect();return Math.min(r.width,r.height)})")

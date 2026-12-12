@@ -16,7 +16,7 @@ async def main():
     O = await ctx.new_page(); O.on("pageerror", lambda e: errs.append(("org", str(e))))
     O.on("console", lambda m: errs.append(("org", m.text)) if m.type == "error" else None)
     await O.goto(ROOT + "?mode=local"); await O.wait_for_function("!!A.store")
-    for k in "9999": await O.click(f'[data-act=key][data-k="{k}"]')
+    for k in "999999": await O.click(f'[data-act=key][data-k="{k}"]')
     await O.wait_for_timeout(150); await O.click('[data-act=year][data-v=current]'); await O.click('.tile[data-job=organiser]')
     await O.click('[data-act=osec][data-v=students]'); await O.click('[data-act=otest]'); await O.click('[data-act=oimport]'); await O.wait_for_timeout(400)
     # race 1: a finished 50 m freestyle; races 2 and 3: a 50 m backstroke in two heats, heat 2 not in yet

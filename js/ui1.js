@@ -1,6 +1,6 @@
 /* ===== Swim Opt 1: app shell, PIN, header, shared helpers ===== */
 /* Swim Opt 2.15 (decision 157): the running version, shown in the Carnival Organiser badge. Update it with each release. */
-const APP_VERSION="2.31";
+const APP_VERSION="2.32";
 const JOBS=[
   {k:"marshal",n:1,name:"Marshal",badge:"MARSHAL",dev:"iPad",desc:"Put swimmers in lanes and send each heat"},
   {k:"judge",n:2,name:"Place Judge",badge:"PLACE JUDGE",dev:"iPad",desc:"Tap the top places in each heat"},
@@ -26,8 +26,9 @@ function ssSet(k,v){try{if(v==null)sessionStorage.removeItem(k);else sessionStor
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function rid(n){return "r"+String(n).padStart(4,"0")}
 function pinHash(p){let h=2166136261;const s="ccas-swim:"+p;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(16)}
-/* One PIN per job (decision 88). The organiser PIN opens every job. */
-const PIN_ROLES=[["marshal","Marshal","1111"],["judge","Place Judge","2222"],["slips","Time Slips","4444"],["recorder","Recorder","3333"],["announcer","Announcer","5555"],["org","Carnival Organiser","9999"]];
+/* One PIN per job (decision 88), 6 digits (Swim Opt 2.32, decision 203). The organiser PIN opens every job. */
+const PIN_ROLES=[["marshal","Marshal","111111"],["judge","Place Judge","222222"],["slips","Time Slips","444444"],["recorder","Recorder","333333"],["announcer","Announcer","555555"],["org","Carnival Organiser","999999"]];
+const PIN_LEN=6;
 const DEFAULT_PINS=Object.fromEntries(PIN_ROLES.map(([k,,p])=>[k,pinHash(p)]));
 function pins(){const c=(carnCfg("")||A.cfg).pins||{};return Object.fromEntries(PIN_ROLES.map(([k])=>[k,c[k]||DEFAULT_PINS[k]]))}
 function canOpen(k){if(A.role==="org")return true;if(!A.role)return false;if(k===A.role)return true;return A.role==="announcer"&&(k==="results"||k==="houses")}
@@ -97,7 +98,7 @@ async function connect(){
   for(const k of CARN_KEYS)base.onDoc("config/"+k+"main",d=>{A.carns[k]=d?Object.assign({},DEFAULT_CONFIG,d):null;schedule()});
   /* Supabase: the server decides the job; forget a job it does not know about */
   if(st.claimRole&&st.role!==A.role){A.role=null;A.job=null;A.yearPicked=null;ssSet("swim_role",null);ssSet("swim_job",null);ssSet("swim_year",null);render()}
-  if(A.pin.length===4)pressKey("");
+  if(A.pin.length===PIN_LEN)pressKey("");
   const s=A.store;
   /* live data goes to A.L; it shows on screen unless a past year is open (decision 95) */
   const live=(k,v)=>{A.L[k]=v;if(!A.past)A[k]=v;schedule()};
@@ -209,7 +210,7 @@ function renderHome(){
   if(A.role==="org"&&!A.yearPicked){A.tilesSeen=false;return renderYearPick()}
   if(!A.role){A.tilesSeen=false;
     return `<div class="home"><h1>Swimming <span class="y">Carnival</span></h1><p class="muted" style="margin:0">Type the PIN to start.</p>
-      <div class="dots" aria-label="PIN digits typed">${[0,1,2,3].map(i=>`<i class="${A.pin.length>i?"on":""}"></i>`).join("")}</div>
+      <div class="dots" aria-label="PIN digits typed">${[...Array(PIN_LEN).keys()].map(i=>`<i class="${A.pin.length>i?"on":""}"></i>`).join("")}</div>
       ${A.pinErr?`<div class="msg bad" role="alert">That PIN is not right. Try again.</div>`:""}
       <div class="keypad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-act="key" data-k="${n}">${n}</button>`).join("")}<button type="button" data-act="key" data-k="c" aria-label="Clear" style="font-size:1rem">Clear</button><button type="button" data-act="key" data-k="0">0</button><button type="button" data-act="key" data-k="b" aria-label="Delete" style="font-size:1rem">Delete</button></div>
 
@@ -253,10 +254,10 @@ async function enterYear(y){
 function pressKey(k){
   if(k==="c"){A.pin="";A.pinErr=false}
   else if(k==="b"){A.pin=A.pin.slice(0,-1)}
-  else if(A.pin.length<4){A.pin+=k;A.pinErr=false}
-  /* Supabase still connecting: hold the 4 digits until it is ready (connect() checks them) */
-  if(A.pin.length===4&&!A.store&&window.SWIM_CONFIG&&SWIM_CONFIG.url){render();return}
-  if(A.pin.length===4&&A.store&&A.store.claimRole){
+  else if(A.pin.length<PIN_LEN){A.pin+=k;A.pinErr=false}
+  /* Supabase still connecting: hold the digits until it is ready (connect() checks them) */
+  if(A.pin.length===PIN_LEN&&!A.store&&window.SWIM_CONFIG&&SWIM_CONFIG.url){render();return}
+  if(A.pin.length===PIN_LEN&&A.store&&A.store.claimRole){
     /* Supabase: the server checks the PIN and sets this device's job */
     const h=pinHash(A.pin);A.pin="";render();
     A.store.claimRole(h).then(r=>{
@@ -265,7 +266,7 @@ function pressKey(k){
     },()=>{toast("No connection. Try again.");render()});
     return;
   }
-  if(A.pin.length===4){
+  if(A.pin.length===PIN_LEN){
     const h=pinHash(A.pin),P=pins();
     const hit=PIN_ROLES.find(([k])=>P[k]===h);
     if(hit){A.role=hit[0];ssSet("swim_role",hit[0]);if(hit[0]!=="org"){A.pin="";goJob(homeJob());return}}

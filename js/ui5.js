@@ -51,7 +51,7 @@ OSEC.details=()=>{const c=A.cfg;
   </div><div><button type="button" class="btn primary" data-act="osavedetails">Save details</button></div>
   <hr style="border:0;border-top:1px solid var(--line);width:100%">
   <h3>PINs</h3><p class="muted" style="margin:0">Each job has its own PIN and opens only that job. The Announcer PIN also opens Results and Houses. The Carnival Organiser PIN opens every job. Every PIN must be different.</p>
-  <div class="tablewrap"><table><thead><tr><th>Job</th><th>PIN now</th><th>New PIN</th></tr></thead><tbody>${PIN_ROLES.map(([k,n,d])=>{const cp=(carnCfg("")||c).pins;const changed=cp&&cp[k]&&cp[k]!==DEFAULT_PINS[k];return `<tr><td><b>${esc(n)}</b></td><td>${changed?`<span class="chip final">Changed</span>`:`<span class="chip prov">Test PIN ${d}</span>`}</td><td><span class="row" style="gap:6px;flex-wrap:nowrap"><input id="pin-${k}" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="New PIN for ${esc(n)}" style="width:7em"><button type="button" class="btn small" data-act="opin" data-v="${k}">Change</button></span></td></tr>`}).join("")}</tbody></table></div>
+  <div class="tablewrap"><table><thead><tr><th>Job</th><th>PIN now</th><th>New PIN</th></tr></thead><tbody>${PIN_ROLES.map(([k,n,d])=>{const cp=(carnCfg("")||c).pins;const changed=cp&&cp[k]&&cp[k]!==DEFAULT_PINS[k];return `<tr><td><b>${esc(n)}</b></td><td>${changed?`<span class="chip final">Changed</span>`:`<span class="chip prov">Test PIN ${d}</span>`}</td><td><span class="row" style="gap:6px;flex-wrap:nowrap"><input id="pin-${k}" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="New PIN for ${esc(n)}" style="width:7em"><button type="button" class="btn small" data-act="opin" data-v="${k}">Change</button></span></td></tr>`}).join("")}</tbody></table></div>
   <hr style="border:0;border-top:1px solid var(--line);width:100%">
   <div class="row">${badge(A.counter)}<span class="muted">Next race number. It only goes back to 1 with Start a new carnival.</span></div>
   <div class="row"><input id="cNext" inputmode="numeric" autocomplete="off" aria-label="New next race number" style="width:7em"><button type="button" class="btn small" data-act="onext">Set next race number</button><span class="muted" style="font-size:.88rem">Forward only, to match the timing console.</span></div>`};
@@ -165,13 +165,13 @@ OSEC.lock=()=>`<h2>Lock and new carnival</h2>
 MODALS.newCarnival=M=>M.step===1?`<h2>Start a new carnival</h2>
   <div><b>Kept as the ${esc((A.cfg.date||"2027").slice(0,4))} carnival (look only):</b> all ${students().length} students, ${A.heats.length} heats with their places, times and slip photos, results and records. Open it any time from ${chgLabel()}.</div>
   <div><b>Then the new ${+((A.cfg.date||"2027").slice(0,4))+1} carnival starts empty:</b> no students or heats, race number back to 1. Carnival details, PINs, program, points, odd-time limits and records carry over.</div>
-  <label class="stack" style="gap:4px;font-weight:600">Type the organiser PIN<input id="ncPin" inputmode="numeric" maxlength="4" autocomplete="off" style="width:8em"></label>
+  <label class="stack" style="gap:4px;font-weight:600">Type the organiser PIN<input id="ncPin" inputmode="numeric" maxlength="6" autocomplete="off" style="width:8em"></label>
   ${M.err?`<div class="msg bad">${esc(M.err)}</div>`:""}
   <div class="acts"><button type="button" class="btn" data-act="closemodal">&lt; Back</button><button type="button" class="btn redfill" data-act="onew1">Keep this year and continue</button></div>`
  :`<h2>Bring in the updated records?</h2>${M.list.length?`<p style="margin:0">Records broken or equalled this carnival:</p><ul style="margin:0">${M.list.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p style="margin:0">No records were broken or equalled this carnival.</p>`}
   <div class="acts"><button type="button" class="btn" data-act="onew2" data-v="no">No, I will upload a list</button><button type="button" class="btn primary" data-act="onew2" data-v="yes">Yes, bring them in</button></div>`;
 MODALS.orgPin=M=>`<h2>${esc(M.title)}</h2>${M.body}
-  <label class="stack" style="gap:4px;font-weight:600">Type the organiser PIN<input id="opPin" inputmode="numeric" maxlength="4" autocomplete="off" style="width:8em"></label>
+  <label class="stack" style="gap:4px;font-weight:600">Type the organiser PIN<input id="opPin" inputmode="numeric" maxlength="6" autocomplete="off" style="width:8em"></label>
   ${M.err?`<div class="msg bad">${esc(M.err)}</div>`:""}
   <div class="acts"><button type="button" class="btn" data-act="closemodal">&lt; Back</button><button type="button" class="btn redfill" data-act="oorgpinok">${esc(M.ok)}</button></div>`;
 async function orgPinOk(p){
@@ -483,7 +483,7 @@ const ACT={...CARN_ACT,
     if(A.carn&&dv&&dv.slice(0,4)<carnYear("")){toast("The date must be in "+carnYear("")+" or later, the year of "+carnLabel("")+".");return}
     return saveCfg({name:document.getElementById("cName").value.trim()||A.cfg.name,date:document.getElementById("cDate").value,dateConfirmed:document.getElementById("cDateOk").checked,ageDate:document.getElementById("cAge").value||"2026-12-31",pool:document.getElementById("cPool").value.trim(),poolLen:document.getElementById("cLen").value,lanes:+document.getElementById("cLanes").textContent},"Details saved")},
   opin:el=>{const v=el.dataset.v;const p=document.getElementById("pin-"+v).value.trim();
-    if(!/^\d{4}$/.test(p)){toast("A PIN is 4 digits.");return}
+    if(!/^\d{6}$/.test(p)){toast("A PIN is 6 digits.");return}
     const h=pinHash(p);const P=pins();const clash=PIN_ROLES.find(([k])=>k!==v&&P[k]===h);
     if(clash){toast("That PIN is already used for "+clash[1]+". Pick a different one.");return}
     const name=PIN_ROLES.find(x=>x[0]===v)[1];

@@ -26,9 +26,9 @@ async def main():
     ev = lambda p, js: p.evaluate(js)
     async def shot(p, n): await p.screenshot(path=f"flow230-shots/{n}.png", full_page=True)
 
-    O = await page("org"); await pin(O, "9999"); await O.click('[data-act=year][data-v=current]'); await O.click('.tile[data-job=organiser]')
+    O = await page("org"); await pin(O, "999999"); await O.click('[data-act=year][data-v=current]'); await O.click('.tile[data-job=organiser]')
     await O.click('[data-act=osec][data-v=students]'); await O.click('[data-act=otest]'); await O.click('[data-act=oimport]'); await O.wait_for_timeout(200)
-    M = await page("marshal", 1180, 820); await pin(M, "1111")
+    M = await page("marshal", 1180, 820); await pin(M, "111111")
     async def group(k, x, g):
         await M.click(f'[data-act=mpick][data-v={k}]'); await M.click(f'[data-act=mpick][data-v={x}]'); await M.click(f'[data-act=mpick][data-f=g][data-v="{g}"]'); await M.click('[data-act=mgo]')
     async def fill(n):
@@ -38,8 +38,8 @@ async def main():
     check(await ev(M, "A.heats.length") == 2, "two races sent")
 
     # decision 193: two Place Judges on race 1
-    J1 = await page("judge1", 390, 844); await pin(J1, "2222")
-    J2 = await page("judge2", 390, 844); await pin(J2, "2222"); await J2.wait_for_timeout(400)
+    J1 = await page("judge1", 390, 844); await pin(J1, "222222")
+    J2 = await page("judge2", 390, 844); await pin(J2, "222222"); await J2.wait_for_timeout(400)
     note = "Another Place Judge is on Race 1"
     check(note in await J1.inner_text("main") and note in await J2.inner_text("main"), "193: both judges on race 1 see the note")
     await shot(J2, "193-two-judges-note")
@@ -58,13 +58,13 @@ async def main():
           "193: the note goes once the judges are on different races")
 
     # decision 194: Time Slips, two refused photos, then the Recorder types race 2 in full
-    S = await page("slips", 390, 844); await pin(S, "4444"); await S.wait_for_timeout(200)
+    S = await page("slips", 390, 844); await pin(S, "444444"); await S.wait_for_timeout(200)
     await ev(S, "A.s.race=2;render()")
     await S.click('[data-act=stest][data-v=bad]')
     for _ in range(2):
         await S.set_input_files("#camin", os.path.join(os.path.dirname(os.path.abspath(__file__)), "slip.jpg")); await S.wait_for_timeout(600)
     check("take again" in (await S.inner_text("main")).lower() and await S.locator('[data-act=snext]').count() == 0, "194: refused photos show Take again")
-    R = await page("recorder"); await pin(R, "3333"); await R.wait_for_timeout(150)
+    R = await page("recorder"); await pin(R, "333333"); await R.wait_for_timeout(150)
     await R.click('[data-act=rgoto]'); await R.click('[data-act=pickrace][data-race="2"]'); await R.wait_for_timeout(100)
     for l, t in [(1, "3550"), (2, "3650")]:
         await R.fill(f"#t-2-{l}", t); await R.press(f"#t-2-{l}", "Enter"); await R.wait_for_timeout(150)

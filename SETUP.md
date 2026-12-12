@@ -52,11 +52,11 @@ Then raise the limit, so lots of devices at the pool can sign in on the same wif
 
 ## 5. Change the PINs (later)
 
-The test PINs (Marshal 1111, Place Judge 2222, Recorder 3333, Time Slips 4444, Announcer 5555, Carnival Organiser 9999) stay while we test. Before staff use the app:
+The test PINs (Marshal 111111, Place Judge 222222, Recorder 333333, Time Slips 444444, Announcer 555555, Carnival Organiser 999999) stay while we test. Before staff use the app:
 
 1. Open the app and type the Carnival Organiser PIN.
 2. Pick the current year, then press **Carnival Organiser**.
-3. In **1 Carnival details**, type a new 4-digit PIN beside each job and press **Change**. Every PIN must be different.
+3. In **1 Carnival details**, type a new 6-digit PIN beside each job and press **Change**. Every PIN must be different.
 
 The PINs are kept on the server only. Each device can try 5 wrong PINs in 5 minutes, then it has to wait.
 
@@ -85,6 +85,16 @@ Swim Opt 2.31 lets a year hold a Secondary and a Primary carnival. Run both file
 3. Press **+ New query** again (always a new one). Do the same with `supabase/03-parent-results.sql`. Again **Success. No rows returned**.
 
 Until this is run, the app works as before with one carnival; "Add a carnival" says to run this first.
+
+## 8. 6-digit PINs (Swim Opt 2.32)
+
+Swim Opt 2.32 makes every PIN 6 digits. Do these steps together, on the same day as the push, because after step 2 the old app (4 digits) cannot sign in, and before it the new app (6 digits) cannot:
+
+1. Open the project, press **SQL Editor**, then **+ New query**.
+2. Open `supabase/01-setup.sql` (the 2.32 version) in TextEdit, press Cmd+A then Cmd+C, click in the query box, press Cmd+V, then **Run**. It should say **Success. No rows returned**. Every PIN goes back to its 6-digit test PIN (Marshal 111111 and so on, as in section 5), including any PIN you changed before. Races and settings are kept.
+3. Push 2.32 to staging and main.
+4. Sign in with 999999 and set new 6-digit PINs in **1 Carnival details** (section 5).
+5. Run `python3 tools/set_staging_pins.py` again and type the new PINs, so the live tests have them.
 
 ## Before the carnival
 

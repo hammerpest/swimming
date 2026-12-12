@@ -33,7 +33,8 @@ do $$ begin
   if not exists (select 1 from pg_publication where pubname = 'supabase_realtime') then create publication supabase_realtime; end if;
 end $$;
 """
-HASH = {"marshal": "ad5c28bc", "judge": "e71d4378", "recorder": "37799a1c", "slips": "ac6c05b0", "announcer": "de198c1c", "org": "276fbdc"}
+HASH = {"marshal": "143986b2", "judge": "da58ea4", "recorder": "b3b8594a", "slips": "1f77068", "announcer": "a698571a", "org": "73a21932"}  # 6-digit test PINs (2.32)
+OLD4 = {"marshal": "ad5c28bc", "judge": "e71d4378", "recorder": "37799a1c", "slips": "ac6c05b0", "announcer": "de198c1c", "org": "276fbdc"}
 fails = []
 def check(ok, name):
     print(("ok  " if ok else "FAIL"), name); ok or fails.append(name)
@@ -177,7 +178,7 @@ check(not x.ok("insert into realtime.messages (topic) values ('carnival')"), "no
 # organiser: PINs, lock, years
 o = Dev(); check(o.pin("org") == "org", "organiser PIN")
 check(o.ok("insert into config values ('main', %s) on conflict (id) do update set doc = excluded.doc",
-           ('{"name":"Test","pins":{"marshal":"aaaa1111","judge":"e71d4378"}}',)), "organiser changes the Marshal PIN")
+           ('{"name":"Test","pins":{"marshal":"aaaa1111","judge":"da58ea4"}}',)), "organiser changes the Marshal PIN")
 cfg = o.q("select doc from config where id='main'")[0][0]
 check(cfg["pins"] == {"marshal": "set"}, "config keeps only 'set', never the hash")
 check(Dev().pin("marshal") is None, "old Marshal PIN no longer works")
@@ -389,6 +390,26 @@ check(not d.get("off") and [h["_id"] for h in d["heats"]] == ["r0007"] and "r000
 admin.execute("update config set doc = doc || '{\"parents\": false}' where id = 'b_main'")
 check(o.ok("insert into config values ('running', '{\"key\":\"\"}') on conflict (id) do update set doc = excluded.doc")
       and m.ok("insert into heats values ('r0102', '{}')"), "2.31: back to the first carnival")
+
+# Swim Opt 2.32 (decision 203): a server still on 4-digit PINs moves to the 6-digit test PINs, once
+for k, v in OLD4.items():
+    admin.execute("update private.pins set hash = %s, test_hash = %s where role = %s", ("cafe0001" if k == "marshal" else v, v, k))
+admin.execute("""update config set doc = jsonb_set(doc, '{pins}', '{"marshal": "set"}') where id = 'main'""")
+check(admin.execute("select doc->'pins' from config where id='main'").fetchone()[0] == {"marshal": "set"}, "2.32: old server set up with a changed 4-digit Marshal PIN")
+admin.execute(setup)
+rows = dict(admin.execute("select role, hash || '/' || test_hash from private.pins").fetchall())
+check(rows == {k: v + "/" + v for k, v in HASH.items()}, "2.32: every PIN is now its 6-digit test PIN, the changed one too")
+check(admin.execute("select doc->'pins' from config where id='main'").fetchone()[0] == {}, "2.32: Setup no longer shows a PIN as changed")
+check(Dev().q("select claim_role(%s)", (OLD4["judge"],))[0][0] is None and Dev().q("select claim_role('cafe0001')")[0][0] is None,
+      "2.32: old 4-digit PINs no longer work")
+check(Dev().pin("judge") == "judge" and Dev().pin("org") == "org", "2.32: new 6-digit test PINs work")
+o2 = Dev(); o2.pin("org")
+o2.ok("""insert into config values ('main', '{"pins":{"recorder":"beef0002"}}') on conflict (id) do update set doc = config.doc || excluded.doc""")
+check(admin.execute("select doc->'pins' from config where id='main'").fetchone()[0] == {"recorder": "set"}, "2.32: a PIN changed after the move shows as changed")
+admin.execute(setup)
+check(dict(admin.execute("select role, hash from private.pins").fetchall())["recorder"] == "beef0002"
+      and admin.execute("select doc->'pins' from config where id='main'").fetchone()[0] == {"recorder": "set"},
+      "2.32: running the file again keeps a 6-digit PIN changed in Setup")
 
 srv.cleanup()
 print(f"\n{len(fails)} failed" if fails else "\nall passed")

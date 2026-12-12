@@ -28,7 +28,7 @@ async def main():
             return p
         return f
     O=await mk('org')()
-    await pin(O,'0000'); await O.wait_for_timeout(100)
+    await pin(O,'000000'); await O.wait_for_timeout(100)
     await O.screenshot(path='s_wrongpin.png')
     await pin(O,P['org']); await O.screenshot(path='s_yearpick0.png'); await O.click('[data-act=year][data-v=current]'); await O.screenshot(path='s_home_org.png')
     await O.click('[data-job=organiser]')

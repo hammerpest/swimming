@@ -51,12 +51,12 @@ Places, points, totals, champions and pink times are worked out on each device. 
 
 | Job | PIN |
 |---|---|
-| Marshal | 1111 |
-| Place Judge | 2222 |
-| Recorder | 3333 |
-| Time Slips | 4444 |
-| Announcer | 5555 |
-| Carnival Organiser | 9999 |
+| Marshal | 111111 |
+| Place Judge | 222222 |
+| Recorder | 333333 |
+| Time Slips | 444444 |
+| Announcer | 555555 |
+| Carnival Organiser | 999999 |
 
 ## 2. Decisions that shape the code (full list in PROJECT-STATE)
 

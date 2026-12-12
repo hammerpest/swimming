@@ -24,11 +24,11 @@ async def main():
     async def type_time(p, race, lane, digits):
         await p.fill(f"#t-{race}-{lane}", digits); await p.press(f"#t-{race}-{lane}", "Enter"); await p.wait_for_timeout(120)
 
-    O = await page("org"); await pin(O, "9999"); await O.click('[data-act=year][data-v=current]'); await O.click('.tile[data-job=organiser]')
+    O = await page("org"); await pin(O, "999999"); await O.click('[data-act=year][data-v=current]'); await O.click('.tile[data-job=organiser]')
     await O.click('[data-act=osec][data-v=students]'); await O.click('[data-act=otest]'); await O.click('[data-act=oimport]'); await O.wait_for_timeout(200)
 
     # Marshal: race 1 (4 lanes) and race 2 (3 lanes), back50 Girls 14
-    M = await page("marshal", 1180, 820); await pin(M, "1111")
+    M = await page("marshal", 1180, 820); await pin(M, "111111")
     await M.click('[data-act=mpick][data-v=back50]'); await M.click('[data-act=mpick][data-v=F]'); await M.click('[data-act=mpick][data-f=g][data-v="14"]'); await M.click('[data-act=mgo]')
     for _ in range(4): await M.click('.picklist button[data-act=mset]:not([disabled]) >> nth=0')
     await M.click('[data-act=mnext]'); await M.wait_for_timeout(150)
@@ -37,11 +37,11 @@ async def main():
     check(await ev(M, "A.heats.length") == 2, "races 1 and 2 sent (race 2 gives the judge a Next race button)")
 
     # Recorder types all four times
-    R = await page("recorder"); await pin(R, "3333"); await R.wait_for_timeout(150)
+    R = await page("recorder"); await pin(R, "333333"); await R.wait_for_timeout(150)
     for l, t in [(1, "3500"), (2, "3600"), (3, "3700"), (4, "3800")]: await type_time(R, 1, l, t)
 
     # Place Judge taps 2 of 4 and confirms fewer places
-    J = await page("judge", 390, 844); await pin(J, "2222")
+    J = await page("judge", 390, 844); await pin(J, "222222")
     await J.click('[data-act=jtap][data-l="1"]'); await J.click('[data-act=jtap][data-l="2"]'); await J.wait_for_timeout(80)
     await J.click('[data-act=jnext]'); await J.wait_for_timeout(80); await J.click('[data-act=jconfirm]'); await J.wait_for_timeout(150)
     check(await ev(J, "A.finish.r0001.ok") is True, "fewer places confirmed sets ok")
